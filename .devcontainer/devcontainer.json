@@ -1,11 +1,13 @@
 {
-  "name": "ДЗ #6: Event-Driven Store",
+  "name": "HW6 Event-Driven Store",
   "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
   "features": {
-    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {
+      "moby": false
+    }
   },
   "postAttachCommand": "cd 6 && docker compose up -d --build",
-  "forwardPorts":[8000, 15672],
+  "forwardPorts":,
   "portsAttributes": {
     "8000": {
       "label": "FastAPI Swagger Docs",
