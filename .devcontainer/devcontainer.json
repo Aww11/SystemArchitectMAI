@@ -1,0 +1,19 @@
+{
+  "name": "ДЗ #6: Event-Driven Store",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "postAttachCommand": "cd 6 && docker compose up -d --build",
+  "forwardPorts":[8000, 15672],
+  "portsAttributes": {
+    "8000": {
+      "label": "FastAPI Swagger Docs",
+      "onAutoForward": "openBrowser"
+    },
+    "15672": {
+      "label": "RabbitMQ Management (guest/guest)",
+      "onAutoForward": "notify"
+    }
+  }
+}
