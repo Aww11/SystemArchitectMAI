@@ -2,8 +2,7 @@ services:
   mongodb:
     image: mongo:7
     container_name: store_mongodb
-    ports:
-      - "27017:27017"
+    network_mode: host
     volumes:
       - mongodb_data:/data/db
       - ./mongo-init:/docker-entrypoint-initdb.d
@@ -19,8 +18,7 @@ services:
   redis:
     image: redis:7-alpine
     container_name: store_redis
-    ports:
-      - "6379:6379"
+    network_mode: host
     volumes:
       - redis_data:/data
     healthcheck:
@@ -33,9 +31,7 @@ services:
   rabbitmq:
     image: rabbitmq:3.12-management-alpine
     container_name: store_rabbitmq
-    ports:
-      - "5672:5672"
-      - "15672:15672"
+    network_mode: host
     environment:
       RABBITMQ_DEFAULT_USER: guest
       RABBITMQ_DEFAULT_PASS: guest
@@ -51,6 +47,7 @@ services:
   api:
     build: .
     container_name: store_api
+    network_mode: host
     depends_on:
       mongodb:
         condition: service_healthy
@@ -59,14 +56,12 @@ services:
       rabbitmq:
         condition: service_healthy
     environment:
-      MONGODB_URL: mongodb://mongodb:27017
+      MONGODB_URL: mongodb://127.0.0.1:27017
       MONGODB_DB: store_db
-      REDIS_URL: redis://redis:6379
-      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+      REDIS_URL: redis://127.0.0.1:6379
+      RABBITMQ_URL: amqp://guest:guest@127.0.0.1:5672/
       SECRET_KEY: ${SECRET_KEY:-your-secret-key-change-me}
       ACCESS_TOKEN_EXPIRE_MINUTES: 30
-    ports:
-      - "8000:8000"
     volumes:
       - ./app:/app/app
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
@@ -75,11 +70,12 @@ services:
   consumer:
     build: .
     container_name: store_consumer
+    network_mode: host
     depends_on:
       rabbitmq:
         condition: service_healthy
     environment:
-      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+      RABBITMQ_URL: amqp://guest:guest@127.0.0.1:5672/
     volumes:
       - ./consumer:/app/consumer
     command: sh -c "echo 'Waiting for RabbitMQ...' && sleep 15 && echo 'Starting consumer...' && python -m consumer.main"
